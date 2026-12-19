@@ -95,7 +95,7 @@ vm.runInContext(String.raw`
 })().catch(e=>{console.error(e);throw e})
 `,ctx)
 
-// Explicit second intersection even when the antipode isn't a declared circle member.
+// Explicit and automatic second intersection using an antipode.
 {
  const context=require('./dom16.cjs')
  require('node:vm').runInContext(`(()=>{
@@ -111,5 +111,20 @@ vm.runInContext(String.raw`
    create('H');assert.equal(result,'I = second m (A B C) H')
    assert(!parse(src+'\\n'+result).warning)
   }
+  tool='cross'
+  for(const origin of ['point 0','circumcenter A B C','center (ABC)']){
+   model=parse(src.replace('point 0',origin))
+   for(const circle of ['(ABC)','(A B C)']){
+    crossing=null;picks=['m'];result=''
+    chooseCross(circle,0)
+    assert.equal(result,'I = second m '+circle+' H')
+   }
+  }
+  model=parse(src.replace('point 0','point (A-A)'))
+  assert(!model.figure('(ABC)').members.includes('H'))
+  model=parse(src.replace('reflect_point A O','point -A'))
+  assert(model.figure('(ABC)').members.includes('H'))
+  model=parse('unit A B C\\nD = midpoint B C\\nw = centered D A\\nH = reflect_point A D')
+  assert(model.figure('w').members.includes('H'))
  })()`,context)
 }

@@ -408,6 +408,8 @@ function parse(source=code.value,focus=selectedGoalLine){
  }
  const knownContact=(circle,point,side)=>contactNames.get(contactKey(circle.q,circle.name,point,side))
  const onUnit=ids=>ids.length===3&&ids.every(id=>unitPoints.has(id))
+ // Exact construction facts for the ordinary intersection tool.
+ const origins=new Set(),centerOf=new Map()
  const membersOf=id=>incidence.get(supports.get(id)||id)
  function remember(id,ids){
   id=supports.get(id)||id
@@ -538,6 +540,7 @@ function parse(source=code.value,focus=selectedGoalLine){
    // appeared as a line in the code. Never infer membership from distance.
    for(const id of ids)previewMembers.add(id)
    for(const id of incidence.get(key)||[])previewMembers.add(id)
+   if(key==='unit-circle')for(const id of unitPoints)previewMembers.add(id)
    return r
   }
   if(circ)aliases.set(n,circleId(n,ids))
@@ -592,6 +595,7 @@ function parse(source=code.value,focus=selectedGoalLine){
    const variable=conjugate?conjugate[1]:direct
    const handle=variableOps.includes(parameters.get(variable)?.op)?{variable,sign:conjugate?-1:1}:null
    put(name,[unitRadius*x,-unitRadius*y],handle)
+   if(/^[+-]?0$/.test(direct))origins.add(name)
    const id=variable.replace(/^[+-]\s*/,'')
    if(id==='1'||(id==='i'&&implicitI())||unitPoints.has(id)||parameters.get(id)?.op==='unitvar')unitPoints.add(name)
   }else if(k==='assume'&&declaration&&!pairedOutput(raw)&&!onReference(raw.slice(6).trim())){
@@ -752,6 +756,25 @@ function parse(source=code.value,focus=selectedGoalLine){
    }
    if((op==='arc_midpoint'&&onUnit(a.slice(2)))||
       (op==='second'&&a.slice(2,4).some(n=>unitCircles.has(n))))unitPoints.add(k)
+   if(op==='centered'){
+    centerOf.set(k,a[2])
+    if(origins.has(a[2])&&unitPoints.has(a[3])){
+     supports.set(k,'unit-circle');unitCircles.add(k)
+    }
+   }
+   if(op==='center'||op==='circumcenter'){
+    const key=op==='center'?(supports.get(a[2])||a[2]):
+     onUnit(a.slice(2))?'unit-circle':'through:'+a.slice(2).sort().join(',')
+    centerOf.set(key,k)
+    if(key==='unit-circle')origins.add(k)
+   }
+   if(op==='point_reflect'){
+    const [,,point,center]=a
+    if(origins.has(center)&&unitPoints.has(point))unitPoints.add(k)
+    for(const [circle,origin] of centerOf){
+     if(origin===center&&membersOf(circle)?.has(point))remember(circle,[k])
+    }
+   }
    if(op==='line')supports.set(k,through(a.slice(2)))
    if(['circle','line','diameter'].includes(op))remember(k,a.slice(2))
    if(['parallel','perp'].includes(op))remember(k,[a[2]])
