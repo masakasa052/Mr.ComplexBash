@@ -94,3 +94,22 @@ vm.runInContext(String.raw`
  console.log('Workspace: imported diagram fidelity, rapid undo, goal tracking OK')
 })().catch(e=>{console.error(e);throw e})
 `,ctx)
+
+// Explicit second intersection even when the antipode isn't a declared circle member.
+{
+ const context=require('./dom16.cjs')
+ require('node:vm').runInContext(`(()=>{
+  assert(groups.some(g=>g[0]==='meet'&&g.includes('second')))
+  const src='unit A B C\\nD = midpoint A B\\nE = point (A+C)/2\\nl = line D E\\nF G = intersections l (A B C) forward backward\\nO = point 0\\nH = reflect_point A O\\nm = line H D'
+  model=parse(src)
+  let result=''
+  select=()=>{};hint=()=>{};commitPick=line=>{result=line}
+  for(const pair of [['m','(A B C)'],['(A B C)','m']]){
+   tool='second';picks=[];crossing=null;result=''
+   for(const id of pair)create(id)
+   create('D');assert.equal(result,'')
+   create('H');assert.equal(result,'I = second m (A B C) H')
+   assert(!parse(src+'\\n'+result).warning)
+  }
+ })()`,context)
+}

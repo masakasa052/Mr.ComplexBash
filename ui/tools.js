@@ -14,7 +14,7 @@ const toolNames={measure_angle:'角度',similarity_ratio:'相似比',strict_simi
 }
 const groups=[
  ['select','hide','delete','objectList'],['on','point','pointExpr','midpoint','divide','external_divide','arc_midpoint','origin'],
- ['meet'],
+ ['meet','second'],
  ['line','segment','polygon','ray','perp','parallel','foot','perp_bisector','internal_bisector','external_bisector'],
  ['inc','circumcenter','orthocenter','excenter','centroid'],
  ['circle','centered','diameter','compass','center'],
@@ -716,7 +716,8 @@ function toolbar(){
   if(first==='meet'){
    describeTool(main,isEnglish()?'Click an intersection or select two lines or circles':'交点をクリックするか、直線または円を2つ選択',category)
    main.onclick=()=>activate('cross')
-  }else if(items.length>1){
+  }
+  if(items.length>1){
    const arrow=button('⌄',()=>{
     showMenu(group,items.map(k=>[toolNames[k],()=>choose(k),k==='measure_angle'?'∠ABC':k==='polygon'?'draw segment':k==='origin'?'point 0':k==='pointExpr'?'= point …':k==='objectList'?'':preferred29(k),k]))
     items.forEach((k,i)=>{
@@ -730,8 +731,10 @@ function toolbar(){
    })
    describeTool(arrow,isEnglish()?category+' tools':category+'のツール')
    arrow.className='arrow';group.append(arrow)
-   describeTool(main,first==='select'?toolNames.select:items.map(k=>toolNames[k]).join(isEnglish()?', ':'、'),category)
-   main.onclick=()=>first==='select'?choose(first):arrow.click()
+   if(first!=='meet'){
+    describeTool(main,first==='select'?toolNames.select:items.map(k=>toolNames[k]).join(isEnglish()?', ':'、'),category)
+    main.onclick=()=>first==='select'?choose(first):arrow.click()
+   }
   }
   $('tools').append(group)
  }
@@ -940,6 +943,7 @@ function create(id,pos){
  if(crossing)return
  if(tool==='polygon')return pickPolygon(id)
  if(tool==='cross')return chooseCross(id)
+ if(tool==='second'&&!id&&pos&&picks.length<2&&nearGuide(pos))id=unitGuideId()
  if(anglePicking())return pickAngle(id)
  const sig=signature()
  const obj=model.objects.get(id),ext=model.extra.get(id)
@@ -968,6 +972,18 @@ function create(id,pos){
   if(tool==='hide')hideObject(id)
   else removeObject(id)
   return
+ }
+ if(tool==='second'){
+  if(picks.includes(id))return hint(isEnglish()?'Choose another object':'別の図形を選択')
+  if(picks.length===1&&kind==='l'&&model.figure(picks[0])?.kind==='c'){
+   picks.unshift(id);pendingPoints=[];select(id);return
+  }
+  if(picks.length===2&&kind==='p'){
+   try{calc('second',model.figure(picks[0]).q,model.figure(picks[1]).q,obj)}
+   catch{return hint(isEnglish()?'Choose a shared point of two objects that intersect twice.':'2か所で交わる図形の共有点を選択')}
+   const line=fresh('p')+' = second '+[...picks,id].join(' ')
+   return commitPick(line)
+  }
  }
  if(tool==='midpoint'&&picks.includes(id))return hint(isEnglish()?'Choose another point':'別の点を選択')
  const t=sig[picks.length]
