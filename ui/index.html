@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mr.ComplexBash</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<div id="startup" role="alert" style="position:fixed;inset:0;top:0;bottom:0;left:0;right:0;z-index:1000;background:#fff;padding:6vh 6vw;font:16px/1.7 sans-serif;color:#222933;overflow:auto">
+ <strong>Mr.ComplexBash を読み込み中…</strong>
+ <div id="startupHelp" hidden>
+  <p>画面を読み込めませんでした。まずページを再読み込みしてください。Windows でローカル版をお使いの場合は、次の手順もお試しください。</p>
+  <ol>
+   <li>Mr.ComplexBash を起動した端末で Ctrl+C を押し、サーバーを停止します。</li>
+   <li>最新版の ui フォルダーにある start.cmd をダブルクリックします。</li>
+   <li>新しいタブが自動で開かない場合は、端末に表示された URL をブラウザで開いてください。</li>
+  </ol>
+ </div>
+</div>
+<script>
+window.addEventListener('load', function () {
+  const box = document.getElementById('startup')
+  if (!box) return
+  box.querySelector('strong').textContent = 'Mr.ComplexBash を起動できませんでした'
+  document.getElementById('startupHelp').hidden = false
+})
+</script>
+<header>
+ <button id="mrLogo" aria-label="Mr. ComplexBash"><svg id="geoMark" xmlns="http://www.w3.org/2000/svg" width="52" height="24" viewBox="0 0 106 49" fill="none" stroke="#008bd6" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M45 16C43 10 29 4 21 4C11 3 3 10 3 16Q3 19 6 19M6 15C10 27 34 23 43 18"/>
+  <path d="M30 21C36 14 27 8 21 9C13 10 13 20 21 21C27 23 28 13 21 14Q16 16 23 18"/>
+  <path d="M51 12Q62 1 77 4C87 6 101 11 103 16M100 15C100 23 71 23 51 14"/>
+  <path d="M71 15C62 15 67 5 73 6C82 6 85 15 76 17C71 18 67 11 74 12L75 13"/>
+  <path d="M49 23.5h.6M44 31C58 28 42 38 45 43Q49 47 61 41"/>
+ </svg></button><strong>Mr.ComplexBash</strong>
+ <button id="file">ファイル</button><button id="edit">編集</button><button id="view">表示</button><button id="help" aria-haspopup="menu" aria-controls="menu" aria-expanded="false">ヘルプ</button>
+ <select id="example" aria-label="問題の切り替え"></select><button id="problem" data-localized aria-controls="lesson25" hidden></button><button id="settingsButton" title="設定" aria-label="設定"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2h4l.6 3 2 .9 2.6-1.5 2 3.5-2.2 2 .2 2.2 2.5 1.7-1.7 3.7-3-.6-1.7 1.4-.5 3h-5l-.5-3-1.7-1.4-3 .6-1.7-3.7 2.5-1.7.2-2.2-2.2-2 2-3.5 2.6 1.5 2-.9Z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="lang">English</button>
+ <input id="load" type="file" accept=".json,.cg,.txt" hidden>
+</header>
+<div id="mrSpeech" data-localized hidden></div>
+<main>
+ <article id="intro25" hidden data-localized>
+  <div class="launch28">
+   <button id="try25" class="primary25"></button>
+   <button id="draw25"></button>
+   <button id="closeIntro25" class="dismiss25">×</button>
+  </div>
+  <div id="cover28">
+   <span id="coverTitle28"></span>
+   <h1 id="question28"></h1>
+   <p id="context28"></p>
+  </div>
+ </article>
+ <article id="lesson25" hidden data-localized aria-labelledby="topic25">
+  <div class="readerBar"><button id="work25" class="primary25"></button><a id="pdf25" target="_blank" rel="noopener noreferrer"></a></div>
+  <div id="tabs25" role="tablist"></div>
+  <div id="reading25" tabindex="0" role="tabpanel">
+   <div id="edited25" hidden></div><h1 id="topic25"></h1>
+   <div id="paragraphs25"></div>
+   <div id="directions25"></div>
+  </div>
+ </article>
+ <div id="panes25" data-localized></div>
+ <article id="left">
+  <div class="bar"><strong data-localized id="codeLabel28"></strong><span id="filename">simson.cg</span><button id="codeIssue28" data-localized hidden></button></div>
+  <div id="editor"><pre id="paint" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="作図プログラム"></textarea></div>
+ </article>
+ <div class="divider" id="west"></div>
+ <aside>
+  <article id="proof">
+   <div class="bar"><strong>証明</strong><button class="link" id="target">目標を設定</button><button id="proveHere" class="primary25" data-localized title="Ctrl+Enter" aria-describedby="availability28" aria-keyshortcuts="Control+Enter Meta+Enter">証明する</button><button id="wide-proof" title="拡大">拡大</button></div>
+   <div id="out">
+    <div id="goalActions"><select id="goalRows" data-localized hidden></select></div>
+    <div id="availability28" data-localized role="status" hidden></div>
+    <div id="goalGuide" hidden></div><div id="comparison" hidden></div>
+    <div class="minor" id="goalLabel">証明目標</div><div id="goal"></div><div id="evidence"></div><div id="policy"></div>
+    <div id="result" role="status"></div><button id="fix28" data-localized hidden></button><div id="statusNote"></div><div id="pending"></div>
+    <div id="guide25" data-localized hidden><button id="dismiss25" class="dismiss25">×</button><span id="guideText25"></span><button id="guideAction25" class="startAction" hidden></button></div>
+    <div id="given"></div><div id="reduced"></div>
+    <details id="proofDetails" hidden><summary id="proofDetailsLabel"></summary><span id="time"></span><div id="shortDefs"></div>
+     <button id="bundle" hidden>条件も含めて LaTeX でコピー</button><div id="extra"></div>
+    </details>
+   </div>
+  </article>
+  <div class="divider" id="sash"></div>
+  <article id="top">
+   <div class="bar"><strong>複素座標</strong><button id="pickUnit" class="link">単位円を指定</button><button id="wide-top" title="拡大">拡大</button></div>
+   <div id="coords"><div id="setup"></div><div id="points"></div><div id="roots"></div><div id="calcRows" aria-live="polite" data-localized></div></div>
+   <div id="scratchCalc" data-localized>
+    <div id="calcForm" hidden>
+     <textarea id="calcExpressions" rows="3" spellcheck="false" autocapitalize="off"></textarea>
+     <div><button id="calcClose">×</button><button id="calcGo"></button></div>
+    </div>
+    <button id="calcPlus">＋</button>
+   </div>
+  </article>
+ </aside>
+ <div class="divider" id="east"></div>
+ <section><nav><div id="tools"></div></nav>
+  <div class="bar"><strong>作図</strong><label class="end"><input type="checkbox" checked id="aux">補助線</label><button id="minus" title="縮小">−</button><button id="fit" title="表示をリセット">100%</button><button id="plus" title="拡大">＋</button><button id="all" title="全体表示"></button></div>
+  <div id="stage">
+   <div id="pickSteps" hidden aria-live="polite"></div>
+   <svg id="canvas" xmlns="http://www.w3.org/2000/svg" viewBox="-350 -350 700 700" tabindex="0" aria-label="作図画面"></svg>
+   <div id="freePreview" hidden>点を動かすと問題の条件を満たさなくなることがある</div><div id="warning" hidden></div>
+  </div>
+  <div class="bottom"><span id="angleReadings"></span><span id="hint"></span></div>
+ </section>
+</main>
+<footer><button id="mode" title="接続を再確認"></button><span id="notice"></span><span id="saved" role="status"></span><span id="pos"></span></footer>
+<dialog id="settings" aria-labelledby="settingsTitle">
+ <form method="dialog"><strong id="settingsTitle">設定</strong><button aria-label="閉じる" title="閉じる">×</button></form>
+ <div class="settingsGrid">
+  <label for="askNames">点名の入力</label>
+  <select id="askNames"><option value="yes">毎回入力</option><option value="no">自動で命名</option></select>
+  <label for="size">文字サイズ</label>
+  <select id="size"><option selected>12px</option><option>14px</option><option>16px</option><option>18px</option><option>20px</option><option>24px</option></select>
+  <label for="constructionMode">作図可能性の検証</label>
+  <select id="constructionMode" aria-describedby="modeHint"><option value="problem" selected>指定した行のみ検証</option><option value="legacy">指定した行以外を検証</option><option value="strict">全て検証</option></select>
+ </div>
+ <small id="modeHint" aria-live="polite"></small>
+ <div class="settingsFooter"><button id="resetPanels">パネルの大きさを戻す</button></div>
+</dialog>
+<dialog id="reference" aria-labelledby="refTitle">
+ <form method="dialog"><strong id="refTitle"></strong><button class="end">閉じる</button></form>
+ <div id="refFilters"><input type="search" id="refSearch" autocomplete="off"><select id="refCategory" hidden></select></div>
+ <div id="refHelp"></div><div id="refItems"></div>
+</dialog>
+<dialog id="formulaView"><form method="dialog"><strong id="formulaTitle"></strong><button class="end">閉じる</button></form><div id="formulaBody"></div></dialog>
+<div id="menu" hidden></div>
+<dialog id="dialog"><form method="dialog"><button class="end">閉じる</button></form><div id="info"></div></dialog>
+<!-- bundled-help -->
+<script src="locale.js"></script><script src="icons.js"></script><script src="katex.js"></script><script src="math.js"></script>
+<script src="expression.js"></script><script src="geometry.js"></script><script>
+if(document.currentScript.previousElementSibling.src){
+ window.browser24Loaded=new Promise(resolve=>{
+  const adapter=document.createElement('script')
+  adapter.src='browser24.js'
+  adapter.onload=adapter.onerror=()=>resolve()
+  document.head.append(adapter)
+ })
+}
+</script><script src="app.js"></script><script src="tools.js"></script><script src="lessons25.js"></script><script src="help.js"></script><script src="help_docs.js"></script><script src="io.js"></script>
+</body>
+</html>

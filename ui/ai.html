@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>生成AI向けマニュアル | Mr.ComplexBash</title>
+<style>
+body{max-width:50rem;margin:2rem auto;padding:0 1rem;color:#20334c;font:1rem/1.7 system-ui,sans-serif}
+h1{font-size:1.5rem;margin:.25rem 0}
+a,strong{color:#165799}
+button{font:inherit;font-weight:600;background:#165799;color:white;border:0;border-radius:.5rem;padding:.6rem 1rem;margin-right:1rem;cursor:pointer}
+button:disabled{opacity:.55}
+textarea{width:100%;box-sizing:border-box;height:60vh;font:1rem/1.6 monospace;border:1px solid #b6c8dd;background:#f7faff;border-radius:.5rem;padding:1rem}
+#status{min-height:1.7em;margin:.5rem 0}
+</style>
+<main>
+<strong>Mr.ComplexBash</strong>
+<h1>生成AI向けマニュアル</h1>
+<p id="intro">このマニュアルをコピーするか、ファイルに保存して、問題文と一緒に生成AIに渡してください。生成されたコードを Mr.ComplexBash に貼り付け、作図の条件と証明の目標が問題文に合っているか確認してください。</p>
+<button id="copy" disabled>全文をコピー</button>
+<a href="Mr.ComplexBash-AI.md" download="Mr.ComplexBash-AI.txt">ファイルを保存（.txt）</a>
+<p role="status" id="status"></p>
+<textarea readonly aria-labelledby="intro" spellcheck="false"></textarea>
+</main>
+<script>
+const en = location.hash === '#en'
+const box = document.querySelector('textarea')
+const copy = document.querySelector('#copy')
+const message = document.querySelector('#status')
+const file = document.querySelector('a')
+if (en) {
+  document.documentElement.lang = 'en'
+  document.title = 'Generative AI manual | Mr.ComplexBash'
+  document.querySelector('h1').textContent = 'Generative AI manual (Japanese)'
+  document.querySelector('#intro').textContent = 'Copy or download this guide and share it with an AI assistant along with your geometry problem. Paste the generated code into Mr.ComplexBash and check that the construction, assumptions and proof goal match the problem.'
+  copy.textContent = 'Copy all'
+  file.textContent = 'Download .txt'
+  box.lang = 'ja'
+}
+fetch(file.href).then(response => {
+  if (!response.ok) throw Error()
+  return response.text()
+}).then(text => {
+  box.value = text
+  copy.disabled = false
+}).catch(() => {
+  message.textContent = en ? 'Could not load the manual. Try “Download .txt”.' : 'マニュアルを読み込めませんでした。「ファイルを保存」をお試しください。'
+})
+copy.onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(box.value)
+    message.textContent = en ? 'Copied.' : '全文をコピーしました。'
+  } catch {
+    box.focus()
+    box.select()
+    message.textContent = en ? 'The text is selected. Use your device’s Copy command.' : '全文を選択しました。お使いの端末で「コピー」を選んでください。'
+  }
+}
+</script>
+</html>

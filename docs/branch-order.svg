@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 730 272" width="730" height="272" role="img" aria-labelledby="title">
+<title id="title">A から B に向くと上側の X が左。B から A に向くと下側の Y が左。</title>
+<rect width="730" height="272" fill="#f7faff" rx="12"/>
+<path stroke="#bbc9dd" d="M365 20V252"/>
+<defs><g id="pair">
+<g fill="none" stroke-width="2"><circle cx="131" cy="136" r="100" stroke="#345889"/><circle cx="231" cy="136" r="100" stroke="#7288a4"/></g>
+<path d="M181 49.397V95M181 150V222.603" stroke="#8193aa" stroke-dasharray="4 5"/>
+<g fill="#172d4b"><circle cx="131" cy="136" r="4"/><circle cx="231" cy="136" r="4"/>
+<text text-anchor="middle" x="112" y="142">A</text><text text-anchor="middle" x="241" y="142">B</text></g></g></defs>
+<g font-family="sans-serif" font-weight="600" font-size="17" text-anchor="middle">
+<g transform="translate(0 0)">
+<use href="#pair"/><path d="M131 136H231" stroke="#172d4b" stroke-width="2"/>
+<path d="M226 136l-15 -7v14Z" fill="#172d4b"/>
+<text text-anchor="middle" x="181" y="117" fill="#172d4b">A → B</text>
+<g fill="#006249"><circle cx="181" cy="49.397" r="5.5"/><text text-anchor="middle" x="181" y="24">X · left</text></g>
+<g fill="#973b0c"><circle cx="181" cy="222.603" r="5.5"/><text text-anchor="middle" x="181" y="257">Y · right</text></g>
+</g>
+<g transform="translate(366 0)">
+<use href="#pair"/><path d="M131 136H231" stroke="#172d4b" stroke-width="2"/>
+<path d="M136 136l15 -7v14Z" fill="#172d4b"/>
+<text text-anchor="middle" x="181" y="117" fill="#172d4b">B → A</text>
+<g fill="#973b0c"><circle cx="181" cy="49.397" r="5.5"/><text text-anchor="middle" x="181" y="24">X · right</text></g>
+<g fill="#006249"><circle cx="181" cy="222.603" r="5.5"/><text text-anchor="middle" x="181" y="257">Y · left</text></g>
+</g>
+</g></svg>

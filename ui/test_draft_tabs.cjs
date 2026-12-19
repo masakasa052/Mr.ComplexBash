@@ -1,0 +1,135 @@
+// Separate VM contexts emulate separate tabs sharing one localStorage.
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs')
+const data=new Map()
+const storage={
+ setItem:(k,v)=>data.set(k,v),getItem:k=>data.get(k)??null,removeItem:k=>data.delete(k),
+ get length(){return data.size},key:i=>[...data.keys()][i]
+}
+function tab(english=false){
+ delete require.cache[require.resolve('./dom16.cjs')]
+ const ctx=require('./dom16.cjs')
+ Object.assign(ctx,{localStorage:storage,location:{reload(){}},confirm:()=>true})
+ const run=src=>vm.runInContext(src,ctx)
+ run(fs.readFileSync(__dirname+'/locale.js','utf8'))
+ run('english='+english+';loadLocal();if(!drafts.has(index))index=6;restore(drafts.get(index)||sample(index));checkpoint()')
+ return run
+}
+const a=tab(),b=tab()
+const key=a('storageKey'),prefix=a('copyPrefix')
+const saved=()=>new Map(JSON.parse(data.get(key)).drafts)
+const copies=()=>[...data.keys()].filter(k=>k.startsWith(prefix)).map(k=>JSON.parse(data.get(k)))
+a("code.value='unit A B C';changed();saveLocal()")
+const original=data.get(key)
+b('saveLocal()')
+assert.equal(data.get(key),original)
+assert.equal(copies().length,0)
+const c=tab(),d=tab()
+c("code.value+='\\npoint P';changed();saveLocal()")
+d('saveLocal()')
+assert.equal(saved().get(6).source,'unit A B C\npoint P')
+assert.equal(copies().length,0)
+d("code.value+='\\npoint Q';changed();saveLocal()")
+assert.equal(copies().length,1)
+d("code.value+='\\npoint R';changed();saveLocal();saveLocal()")
+assert.equal(copies().length,1)
+assert.equal(copies()[0].draft.source,'unit A B C\npoint Q\npoint R')
+assert.equal(saved().get(6).source,'unit A B C\npoint P')
+assert.match(d("$('saved').textContent"),/競合/)
+assert.equal(d("conflictMenu()[0][2]"),'1')
+const e=tab(),f=tab()
+e("switchSample(1);code.value+='\\n# my edits';changed();saveLocal()")
+f("switchSample(0);code.value+='\\n# my changes';changed();saveLocal()")
+assert.match(saved().get(1).source,/my edits/)
+assert.match(saved().get(0).source,/my changes/)
+assert.equal(copies().length,1)
+const current=data.get(key)
+e('saveLocal()')
+assert.equal(data.get(key),current)
+e('clearHistory()')
+assert.equal(copies().length,0)
+assert(!data.has(key))
+for(const run of [a,b,c,d,e,f])run('saveLocal()')
+assert(!data.has(key))
+assert.equal(copies().length,0)
+const g=tab()
+g("code.value='point S';changed();saveLocal()")
+d('saveLocal()')
+assert.equal(saved().get(6).source,'point S')
+assert.equal(copies().length,0)
+
+// Stock examples follow the installed code even across languages, but
+// a single label, comment, view edit or imported file must stick.
+const en=tab(true)
+en("switchSample(1);saveLocal()")
+assert.equal(saved().get(1).builtin,true)
+const ja=tab()
+assert.equal(ja("code.value"),ja('sample(1).source'))
+ja("labels.set('P',[10,12]);saveLocal()")
+assert(!saved().get(1).builtin)
+assert.deepEqual(saved().get(1).labels,[['P',[10,12]]])
+const check=tab()
+check(`{
+ const sampleIds=['19G4','22G7','23G2b','23G6','23G8c'].map(lessonId)
+ for(const id of [1,...sampleIds]){
+  const current=sample(id),previous=previousLesson(current)
+  assert.notDeepEqual(previous,current)
+  assert.deepEqual(localLessonDraft(previous),current)
+  for(const patch of [{source:previous.source+' # edit'},{x:17},{customName:'mine.json'},{construction_mode:'strict'},{labels:[['P',[0,5]]]},{aux:false},{variableValues:[['a',[1,0]]]}]){
+   const edited={...previous,...patch}
+   assert.equal(localLessonDraft(edited),edited)
+  }
+ }
+ const old=previousLesson(sample(lessonId('23G2b')))
+ old.moves[0][1][0]+=1e-13
+ assert.deepEqual(localLessonDraft(old),sample(old.index))
+ old.moves[0][1][0]+=1
+ assert.equal(localLessonDraft(old),old)
+ assert.equal(old.zoom,1.38)
+ assert.deepEqual(old.angles.slice(0,3).map(t=>Math.round(t*180/Math.PI)),[63,107,152])
+ assert.match(previousLesson(sample(lessonId('23G8c'))).source,/A'' = meet BC' CB'/)
+ assert.match(previousLesson(sample(lessonId('19G4'))).source,/X = point_reflect P A_1/)
+ assert.match(previousLesson(sample(lessonId('22G7'))).source,/A_1 = point 1/)
+}`)
+
+// Selection belongs to its own draft. A switch before the debounce expires
+// must not discard it or turn navigation into a cross-tab editing conflict.
+data.clear()
+const editor=tab()
+editor("code.value='unit A B C\\nprove A = B\\nprove A = A';changed();saveLocal()")
+assert.equal(saved().get(6).goalLine,2)
+const stale=tab()
+editor("$('goalRows').value='3';$('goalRows').onchange();switchSample(0);saveLocal()")
+assert.equal(saved().get(6).goalLine,3)
+const reopened=tab()
+assert.equal(reopened("switchSample(6);goalText()"),'prove A = A')
+stale('saveLocal()')
+assert.equal(saved().get(6).goalLine,3)
+stale('switchSample(1);switchSample(6);saveLocal()')
+assert.equal(saved().get(6).goalLine,3)
+assert.equal(copies().length,0)
+console.log('Multiple tabs, recovery copies, cross-tab deletion and lesson upgrades OK')
+
+// Reset only the current example, even with a pending edit and a redo stack.
+data.clear()
+const resetTab=tab()
+resetTab(String.raw`
+ const one=lessonId('23G5'),two=lessonId('23G6')
+ switchSample(one);code.value+='\n# keep';changed()
+ switchSample(two);code.value+='\n# remove';changed();saveLocal()
+ labels.set('A',[12,13]);checkpoint()
+ switchSample(one);undo();undo()
+ assert.equal(index,two)
+ const before=JSON.stringify([snapshot(),past,future])
+ confirm=()=>false;resetLessonDraft()
+ assert.equal(JSON.stringify([snapshot(),past,future]),before)
+ confirm=()=>true;resetLessonDraft()
+ assert.equal(drawingKey(snapshot()),drawingKey(sample(two)))
+ assert.equal(past.filter(s=>s.index===two).length,1)
+ assert(!future.some(s=>s.index===two))
+ assert(future.some(s=>s.index===one))
+ undo();assert.equal(index,one);assert(code.value.endsWith('# keep'))
+ redo();assert.equal(index,two);assert.equal(code.value,sample(two).source)
+`)
+assert(saved().get(resetTab('two')).builtin)
+assert.match(saved().get(resetTab('one')).source,/# keep$/)
+assert(tab()('drawingKey(snapshot())===drawingKey(sample(lessonId("23G6")))'))
