@@ -263,7 +263,7 @@ header button{padding:4px}
  .deskBar>*,.bar>*,nav>*,header>*,.bottom>*{flex-shrink:0}
 }
 /* Editor, proof and command reference */
-body{--coord:12px;--blue:#1558ac;--light:#eaf2ff;--border:#dce3ed}
+body{--coord:14px;--blue:#1558ac;--light:#eaf2ff;--border:#dce3ed}
 header,.bar,footer,.deskBar,nav,.bottom{font-size:13px}
 header,.bar{background:#f6f8fb}
 button,select,#menu{border-radius:5px}
