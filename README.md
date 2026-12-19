@@ -21,7 +21,7 @@ Mr.ComplexBash では、ブラウザ上で図を描いたり、コードで作�
 
 ## 開発者
 
-- masakasa052（[GitHub](https://github.com/masakasa052)）・AoPS（Masa_kasa）
+- masakasa052（[GitHub](https://github.com/masakasa052)）・AoPS（[Masa_kasa](https://artofproblemsolving.com/community/user/989258)）
 
 ## ライセンス
 

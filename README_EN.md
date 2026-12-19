@@ -21,7 +21,7 @@ Open **Help → Code manual** in the app, or read the guides below. The [code ex
 
 ## Developer
 
-- masakasa052 ([GitHub](https://github.com/masakasa052)) · AoPS (Masa_kasa)
+- masakasa052 ([GitHub](https://github.com/masakasa052)) · AoPS ([Masa_kasa](https://artofproblemsolving.com/community/user/989258))
 
 ## License
 
